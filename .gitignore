@@ -1,0 +1,58 @@
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Environment variables (sensitive config)
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+storage/chroma_db/
+
+# Logs
+*.log
+logs/
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Knowledge base uploads (large binary files)
+knowledge_base/pdfs/

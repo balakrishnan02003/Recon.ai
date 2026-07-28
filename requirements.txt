@@ -1,0 +1,9 @@
+fastapi
+uvicorn # ASGI server that runs fastapi applications
+python-dotenv # For loading environment variables from a .env file
+pymupdf # For PDF processing
+chromadb # For vector database operations
+sentence-transformers # For creating sentence embeddings
+pydantic # For data validation and settings management
+ollama # For interacting with the Ollama API
+rank-bm25 # 
