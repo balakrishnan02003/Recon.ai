@@ -65,14 +65,20 @@ def common_rate(item, results):
     return None
 
 
-def saved_rates():
+def all_saved():
     try:
         return json.loads(SAVED.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return []
 
 
-def save_rate(item, rate, sources):
-    rows = [r for r in saved_rates() if r["item"] != item]
-    rows.append({"item": item, "rate": rate, "confirmed_on": date.today().isoformat(), "sources": sources})
+def saved_rates(user=""):
+    """Rates this user confirmed. Without sign-in everything is user ''."""
+    return [r for r in all_saved() if r.get("user", "") == user]
+
+
+def save_rate(item, rate, sources, user=""):
+    rows = [r for r in all_saved() if (r["item"], r.get("user", "")) != (item, user)]
+    rows.append({"item": item, "rate": rate, "confirmed_on": date.today().isoformat(),
+                 "sources": sources, "user": user})
     SAVED.write_text(json.dumps(rows, indent=2), encoding="utf-8")

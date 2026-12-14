@@ -2,7 +2,7 @@
 fastapi
 uvicorn
 pydantic
-pymupdf
+pymupdf==1.27.2.3
 rank-bm25
 ddgs
 openpyxl

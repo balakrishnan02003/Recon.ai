@@ -22,7 +22,8 @@ ASKS_RATE = re.compile(r"\b(gst|tax|hsn|rate)\b", re.I)
 ASKS_PRICE = re.compile(r"\b(price|cost|costs|mrp)\b", re.I)
 
 class Chat:
-    def __init__(self, understand=understand, today=date.today, search=web.search, item_name=web.item_name):
+    def __init__(self, understand=understand, today=date.today, search=web.search, item_name=web.item_name, user=""):
+        self.user = user     # confirmed web rates are kept per user
         self.search = search
         self.item_name = item_name
         self.offer = None     # a web rate waiting for the user to confirm it
@@ -170,7 +171,7 @@ class Chat:
             return OUT_OF_SCOPE
 
         if not wants_price:
-            for row in web.saved_rates():
+            for row in web.saved_rates(self.user):
                 if row["item"] == item:
                     note = f"Rate confirmed by you on {row['confirmed_on']} for '{item}'."
                     return self._with_rate(note, row["rate"], facts)
@@ -212,7 +213,7 @@ class Chat:
             return "Not saved. If you know the right rate, ask again and type it, such as 18%."
         else:
             return None
-        web.save_rate(offer["item"], rate, offer["sources"])
+        web.save_rate(offer["item"], rate, offer["sources"], self.user)
         return self._with_rate(f"Saved {rate:g}% for '{offer['item']}'.", rate, offer["facts"])
 
     def _with_rate(self, note, rate, facts):

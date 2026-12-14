@@ -3,15 +3,15 @@ import base64
 import binascii
 import logging
 import os
-import secrets
 from collections import OrderedDict
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from api import auth
 from gst import law, recon
 from gst.chat import Chat
 from gst.rules import RATES
@@ -27,26 +27,16 @@ if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # set by Render
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
 
-@app.middleware("http")
-async def require_password(request, call_next):
-    """When APP_PASSWORD is set, the browser asks for it. Any user name works."""
-    password = os.environ.get("APP_PASSWORD")
-    if password and request.url.path != "/health":
-        try:
-            scheme, encoded = request.headers.get("authorization", "").split(" ", 1)
-            given = base64.b64decode(encoded).decode().split(":", 1)[1]
-        except (ValueError, IndexError):
-            scheme, given = "", ""
-        if scheme.lower() != "basic" or not secrets.compare_digest(given.encode(), password.encode()):
-            return Response("Password required.", 401, {"WWW-Authenticate": 'Basic realm="Recon.ai"'})
-    return await call_next(request)
+app.middleware("http")(auth.guard)
+app.include_router(auth.router)
 
 
 @app.get("/health")
 def health():
     return {"ok": True}
 
-sessions = OrderedDict()  # session id -> Chat, kept in memory only
+
+sessions = OrderedDict()  # (user, session id) -> Chat, kept in memory only
 
 
 class Message(BaseModel):
@@ -59,18 +49,26 @@ def page():
     return FileResponse(PAGE)
 
 
+@app.get("/api/me")
+def me(request: Request):
+    return {"email": request.state.user}
+
+
 @app.get("/api/rates")
-def rates():
+def rates(request: Request):
     confirmed = [{"label": row["item"], "rate": row["rate"], "from": row["confirmed_on"],
                   "source": "Web result confirmed by you", "checked_on": row["confirmed_on"],
-                  "checked_against": "web pages"} for row in saved_rates()]
+                  "checked_against": "web pages"} for row in saved_rates(request.state.user)]
     return RATES + confirmed
 
 
 @app.post("/api/chat")
-def chat(body: Message):
-    conversation = sessions.setdefault(body.session_id, Chat())
-    sessions.move_to_end(body.session_id)
+def chat(body: Message, request: Request):
+    user = request.state.user
+    auth.count_question(user)
+    key = (user, body.session_id)
+    conversation = sessions.setdefault(key, Chat(user=user))
+    sessions.move_to_end(key)
     while len(sessions) > MAX_SESSIONS:
         sessions.popitem(last=False)
     try:
@@ -128,7 +126,8 @@ def search_law(body: Question):
 
 
 @app.post("/api/law/summary")
-def summarise_law(body: Question):
+def summarise_law(body: Question, request: Request):
+    auth.count_question(request.state.user)
     return run_law(lambda: {"answer": law.summarise(body.question.strip())})
 
 

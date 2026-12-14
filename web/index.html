@@ -29,6 +29,8 @@
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .item:hover:not(:disabled), .item.active { background: var(--green); color: #fff; }
   .item:disabled { color: #648379; cursor: default; }
+  #account { margin-top: auto; }
+  a.item { color: inherit; text-decoration: none; }
   .label { margin: 22px 10px 6px; color: #7fa397; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -121,6 +123,7 @@
   <button class="item" id="nav-law">Search the law</button>
   <div class="label">Cases this session</div>
   <div id="history"></div>
+  <div id="account" hidden><div class="label">Signed in</div><div class="item" id="email"></div><a class="item" href="/logout">Sign out</a></div>
 </aside>
 
 <button id="open" title="Show sidebar" aria-label="Show sidebar">»</button>
@@ -277,6 +280,7 @@ async function send(text) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ session_id: chat.id, message: text }),
     });
+    if (response.status === 401) location.href = "/login";
     const data = await response.json();
     if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed.");
     chat.messages.push({ who: "bot", text: data.answer });
@@ -322,6 +326,11 @@ $("rates").onclick = async () => {
   }));
   $("table").showModal();
 };
+fetch("/api/me").then(response => response.json()).then(me => {
+  if (!me.email) return;
+  $("email").textContent = me.email;
+  $("account").hidden = false;
+});
 $("cards").append(...EXAMPLES.map(([title, text]) => {
   const button = el("button", "card");
   button.append(el("strong", "", title), el("span", "", text));
