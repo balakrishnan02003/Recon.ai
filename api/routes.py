@@ -92,6 +92,11 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=500)
 
 
+@app.get("/favicon.svg")
+def favicon():
+    return FileResponse(PAGE.with_name("favicon.svg"), media_type="image/svg+xml")
+
+
 @app.get("/tools.js")
 def tools():
     return FileResponse(PAGE.with_name("tools.js"), media_type="text/javascript")

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recon.ai</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root { --ink: #1c2b27; --green: #0f3d34; --deep: #0a2b25; --saffron: #e08a1e; --paper: #f5f1e8;
           --card: #fffdf8; --line: #e2dac8; --muted: #7a746a; }
@@ -19,8 +20,7 @@
   body.closed aside { display: none; }
   .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
            font: 700 21px Georgia, serif; color: #fff; }
-  .mark { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 8px;
-          background: var(--saffron); color: var(--deep); font: 700 18px "Segoe UI", sans-serif; }
+  .mark { width: 32px; height: 32px; flex: none; }
   #close { margin-left: auto; color: #8fb0a5; }
   #new { padding: 10px; margin-bottom: 14px; border: 1px solid var(--saffron); border-radius: 8px;
          color: #fff; font-weight: 600; }
@@ -113,7 +113,7 @@
 </head>
 <body>
 <aside>
-  <div class="brand"><span class="mark">₹</span> Recon.ai <button id="close" title="Hide sidebar" aria-label="Hide sidebar">«</button></div>
+  <div class="brand"><img class="mark" src="/favicon.svg" alt=""> Recon.ai <button id="close" title="Hide sidebar" aria-label="Hide sidebar">«</button></div>
   <button id="new">+ New case</button>
   <button class="item" id="rates">GST rate table</button>
   <button class="item" id="help">What can you do?</button>

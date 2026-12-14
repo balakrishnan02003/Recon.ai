@@ -22,7 +22,7 @@ GOOGLE_PAGE = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
 COOKIE, STATE = "recon_user", "recon_state"
 WEEK = 7 * 24 * 3600
-PUBLIC = {"/health", "/privacy", "/login", "/auth/start", "/auth/callback", "/logout"}
+PUBLIC = {"/health", "/favicon.svg", "/privacy", "/login", "/auth/start", "/auth/callback", "/logout"}
 
 router = APIRouter()
 used = {}  # (email, day) -> questions asked; resets when the server restarts
@@ -108,6 +108,7 @@ def count_question(user):
 LOGIN = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in - Recon.ai</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0a2b25;
          color: #1c2b27; font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
@@ -128,6 +129,7 @@ LOGIN = """<!DOCTYPE html>
 PRIVACY = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy - Recon.ai</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   body { max-width: 640px; margin: 0 auto; padding: 32px 20px; background: #f5f1e8; color: #1c2b27;
          font: 15px/1.6 "Segoe UI", system-ui, sans-serif; }
