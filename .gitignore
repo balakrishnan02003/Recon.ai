@@ -56,3 +56,8 @@ htmlcov/
 
 # Knowledge base uploads (large binary files)
 knowledge_base/pdfs/
+
+# Law PDFs, search index and confirmed web rates
+knowledge_base/law/
+storage/law_index.npz
+gst/saved_rates.json

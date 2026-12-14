@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recon.ai</title>
+<style>
+  :root { --ink: #1c2b27; --green: #0f3d34; --deep: #0a2b25; --saffron: #e08a1e; --paper: #f5f1e8;
+          --card: #fffdf8; --line: #e2dac8; --muted: #7a746a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; background: var(--paper); color: var(--ink);
+         font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  button, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  :focus-visible { outline: 2px solid var(--saffron); outline-offset: 2px; }
+
+  aside { width: 250px; flex: none; display: flex; flex-direction: column; padding: 18px 14px;
+          background: var(--deep); color: #d8e6e0; overflow-y: auto; }
+  body.closed aside { display: none; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+           font: 700 21px Georgia, serif; color: #fff; }
+  .mark { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 8px;
+          background: var(--saffron); color: var(--deep); font: 700 18px "Segoe UI", sans-serif; }
+  #close { margin-left: auto; color: #8fb0a5; }
+  #new { padding: 10px; margin-bottom: 14px; border: 1px solid var(--saffron); border-radius: 8px;
+         color: #fff; font-weight: 600; }
+  #new:hover { background: var(--saffron); color: var(--deep); }
+  .item { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: 6px;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item:hover:not(:disabled), .item.active { background: var(--green); color: #fff; }
+  .item:disabled { color: #648379; cursor: default; }
+  .label { margin: 22px 10px 6px; color: #7fa397; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #open { display: none; align-self: flex-start; margin: 12px; padding: 4px 10px; }
+  body.closed #open { display: block; }
+  #log { flex: 1; overflow-y: auto; padding: 28px 18px; }
+  .wrap { width: 100%; max-width: 780px; margin: 0 auto; }
+
+  main.empty { justify-content: center; }
+  main.empty #log { flex: none; overflow: visible; }
+  #welcome h1 { margin: 0; font: 400 34px Georgia, serif; color: var(--green); }
+  #welcome p { margin: 6px 0 20px; color: var(--muted); }
+  #cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .card { text-align: left; padding: 14px 16px; background: var(--card); border: 1px solid var(--line);
+          border-top: 4px solid var(--green); border-radius: 10px; }
+  .card:hover { border-top-color: var(--saffron); box-shadow: 0 6px 18px rgba(15,61,52,.1); }
+  .card strong { display: block; margin-bottom: 4px; }
+  .card span { color: var(--muted); font-size: 13px; }
+  main:not(.empty) #welcome { display: none; }
+
+  .msg { margin-bottom: 18px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .msg.user { width: fit-content; max-width: 80%; margin-left: auto; padding: 10px 16px;
+              border-radius: 14px 14px 2px 14px; background: var(--green); color: #fff; }
+  .msg.bot, .msg.error, .msg.waiting { padding: 14px 18px; background: var(--card); border: 1px solid var(--line);
+              border-radius: 2px 14px 14px 14px; }
+  .msg.error { color: #a3231a; border-color: #e7b8b2; }
+  .msg.waiting { width: fit-content; color: var(--muted); }
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-weight: 600; }
+  .badge { flex: none; padding: 4px 12px; border-radius: 6px; background: var(--saffron); color: var(--deep);
+           font: 700 20px Georgia, serif; }
+  .row { display: flex; justify-content: space-between; max-width: 420px; padding: 5px 0;
+         border-bottom: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+  .row.total { border-bottom: 3px double var(--green); font-size: 17px; }
+  a.source { display: block; margin: 0; }
+  .source { margin-top: 8px; color: var(--muted); font-size: 12px; }
+  .credit { padding: 10px 14px; border-radius: 8px; border-left: 4px solid; }
+  .credit.no { background: #fbeceA; border-color: #b4372b; }
+  .credit.yes { background: #e7f3ea; border-color: #2e7d4f; }
+  .check { color: var(--muted); font-size: 13px; }
+
+  form#form { display: flex; align-items: flex-end; gap: 10px; padding: 8px 8px 8px 16px; background: var(--card);
+         border: 1px solid var(--line); border-radius: 12px; }
+  form#form:focus-within { border-color: var(--green); }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; max-height: 160px; padding: 8px 0; background: none; }
+  #send { padding: 9px 22px; flex: none; border-radius: 8px; background: var(--green); color: #fff; font-weight: 600; }
+  #send:disabled { opacity: .45; cursor: default; }
+  .bar { padding: 0 18px; }
+  main.empty .bar { margin-top: -8px; }
+  footer { padding: 10px 16px; text-align: center; color: var(--muted); font-size: 12px; }
+
+  dialog { border: 1px solid var(--line); border-radius: 12px; padding: 24px; max-width: 660px; background: var(--card); }
+  dialog::backdrop { background: rgba(10,43,37,.5); }
+  table { border-collapse: collapse; font-size: 14px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+  dialog button { margin-top: 16px; padding: 6px 18px; border: 1px solid var(--line); border-radius: 8px; }
+
+  [hidden] { display: none !important; }
+  body { position: relative; }
+  #open { position: absolute; top: 0; z-index: 1; }
+  body.closed #open { left: 0; }
+  .page { flex: 1; overflow-y: auto; padding: 36px 24px; }
+  .page h1 { margin: 0; font: 400 30px Georgia, serif; color: var(--green); }
+  .page > div > p { color: var(--muted); }
+  .wide { max-width: 1200px; margin: 0 auto; }
+  .panel { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding: 16px; background: var(--card);
+           border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
+  .panel label { display: grid; gap: 6px; font-weight: 600; }
+  .panel input[type=text] { flex: 1; min-width: 240px; padding: 9px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+  .primary { padding: 9px 22px; border-radius: 8px; background: var(--green); color: #fff; font-weight: 600; }
+  .primary:disabled { opacity: .45; }
+  .plain { padding: 6px 14px; margin-right: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .page table { width: 100%; background: var(--card); margin-bottom: 14px; }
+  .page td { white-space: pre-line; }
+  .scroll { overflow-x: auto; margin-top: 10px; }
+  details { margin-bottom: 8px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .passage { white-space: pre-wrap; margin: 8px 0; font-size: 13px; }
+  @media (max-width: 700px) { aside { width: 200px; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><span class="mark">₹</span> Recon.ai <button id="close" title="Hide sidebar" aria-label="Hide sidebar">«</button></div>
+  <button id="new">+ New case</button>
+  <button class="item" id="rates">GST rate table</button>
+  <button class="item" id="help">What can you do?</button>
+  <div class="label">Workspaces</div>
+  <button class="item active" id="nav-desk">GST desk</button>
+  <button class="item" id="nav-recon">Reconciliation</button>
+  <button class="item" id="nav-law">Search the law</button>
+  <div class="label">Cases this session</div>
+  <div id="history"></div>
+</aside>
+
+<button id="open" title="Show sidebar" aria-label="Show sidebar">»</button>
+<main class="empty" id="view-desk">
+  <div id="log"><div class="wrap" id="messages">
+    <div id="welcome">
+      <h1>Your GST desk</h1>
+      <p>Describe the transaction in your own words. You get the rate, the maths and what to verify.</p>
+      <div id="cards"></div>
+    </div>
+  </div></div>
+  <div class="bar">
+    <div class="wrap">
+      <form id="form">
+        <textarea id="input" rows="1" maxlength="2000" placeholder="e.g. Meena bought a diesel SUV for 18 lakh plus GST" aria-label="Your question"></textarea>
+        <button id="send">Ask</button>
+      </form>
+    </div>
+  </div>
+  <footer>Recon.ai can make mistakes. Check every answer against current GST notifications.</footer>
+</main>
+
+<main id="view-recon" hidden>
+  <div class="page"><div class="wide">
+    <h1>Reconciliation</h1>
+    <p>Match your purchase register against GSTR-2B. Files are read on this computer and are not saved.</p>
+    <form id="recon-form" class="panel">
+      <label>Purchase register (.csv or .xlsx)<input type="file" id="register" accept=".csv,.xlsx"></label>
+      <label>GSTR-2B (.json, .xlsx or .csv)<input type="file" id="statement" accept=".json,.xlsx,.csv"></label>
+      <button class="primary" id="recon-go">Reconcile</button>
+    </form>
+    <p class="source">B2B invoices only. Credit and debit notes, imports and amendments are not reconciled yet.</p>
+    <div id="recon-out"></div>
+  </div></div>
+</main>
+
+<main id="view-law" hidden>
+  <div class="page"><div class="wrap">
+    <h1>Search the law</h1>
+    <p>GST Acts and Rules, ICAI bare law dated April 2026. Later amendments are not included.</p>
+    <form id="law-form" class="panel">
+      <input type="text" id="law-input" maxlength="500" placeholder="e.g. When is credit on motor vehicles blocked?" aria-label="Question about the law">
+      <button class="primary" id="law-go">Search</button>
+    </form>
+    <div id="law-out"></div>
+  </div></div>
+</main>
+
+<dialog id="table">
+  <h3>Rates Recon.ai uses</h3>
+  <table id="rows"></table>
+  <form method="dialog" style="all:unset"><button>Close</button></form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const main = document.querySelector("main");
+const EXAMPLES = [
+  ["Car purchase", "Rahul bought a car for 50L, 8 seater"],
+  ["Credit check", "A taxi firm bought an electric car for 12 lakh including GST"],
+  ["Quick calculation", "18% GST on 2500"],
+];
+const HELP = "I can work out GST on a new car bought from 22 Sep 2025, including the input tax credit position. " +
+  "I ask for any missing detail.\n\nI can also calculate GST on an amount at a rate you give, such as \"18% GST on 2500\".\n\n" +
+  "I can also search the web for the GST rate or price of other items; those results are not verified. For reconciliation and the Acts and Rules, use the workspaces on the left. I can't handle used cars yet.";
+
+const chats = [];   // lives only while the page is open
+let current = null;
+
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Lays out an answer as a tax slip. Text is only ever set with textContent.
+function bubble(message) {
+  const box = el("div", "msg " + message.who);
+  if (message.who !== "bot") {
+    box.textContent = message.text;
+    return box;
+  }
+  for (const line of message.text.split("\n")) {
+    const head = line.match(/^(.*): (\d+(?:\.\d+)?%) \((.*)\)$/);
+    const amount = line.match(/^\s+(Taxable value|GST|Total)\s+(₹.*)$/);
+    const credit = line.match(/^Input tax credit: (.*)$/);
+    if (head) {
+      const title = el("div", "head");
+      title.append(el("span", "badge", head[2]), el("span", "", `${head[1]} (${head[3]})`));
+      box.append(title);
+    } else if (amount) {
+      const row = el("div", "row" + (amount[1] === "Total" ? " total" : ""));
+      row.append(el("span", "", amount[1]), el("strong", "", amount[2]));
+      box.append(row);
+    } else if (credit) {
+      const allowed = /^(Allowed|Not blocked)/.test(credit[1]);
+      box.append(el("div", "credit " + (allowed ? "yes" : "no"), line));
+    } else if (/^\s+Source:/.test(line)) {
+      box.append(el("div", "source", line.trim()));
+    } else if (/^(Please check:|\s+- )/.test(line)) {
+      box.append(el("div", "check", line));
+    } else if (/^https?:\/\/\S+$/.test(line)) {
+      const link = el("a", "source", line);
+      link.href = line;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      box.append(link);
+    } else {
+      box.append(el("div", "", line || " "));
+    }
+  }
+  return box;
+}
+
+function render() {
+  const list = $("messages");
+  list.querySelectorAll(".msg").forEach(node => node.remove());
+  const messages = current ? current.messages : [];
+  main.classList.toggle("empty", messages.length === 0);
+  list.append(...messages.map(bubble));
+  if (current && current.busy) list.append(el("div", "msg waiting", "Working…"));
+  $("send").disabled = Boolean(current && current.busy);
+  $("history").replaceChildren(...chats.map(chat => {
+    const button = el("button", "item" + (chat === current ? " active" : ""), chat.title);
+    button.onclick = () => { showView("desk"); current = chat; render(); };
+    return button;
+  }));
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function startChat(title) {
+  current = { id: newId(), title, messages: [], busy: false };
+  chats.unshift(current);
+}
+
+async function send(text) {
+  text = text.trim();
+  if (!text || (current && current.busy)) return;
+  if (!current) startChat(text);
+  const chat = current;
+  chat.messages.push({ who: "user", text });
+  chat.busy = true;
+  $("input").value = "";
+  resize();
+  render();
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: chat.id, message: text }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed.");
+    chat.messages.push({ who: "bot", text: data.answer });
+  } catch (error) {
+    chat.messages.push({ who: "error", text: error.message });
+  }
+  chat.busy = false;
+  render();
+}
+
+function resize() {
+  const input = $("input");
+  input.style.height = "auto";
+  input.style.height = input.scrollHeight + "px";
+}
+
+$("form").onsubmit = event => { event.preventDefault(); send($("input").value); };
+$("input").oninput = resize;
+$("input").onkeydown = event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    send($("input").value);
+  }
+};
+$("new").onclick = () => { showView("desk"); current = null; render(); $("input").focus(); };
+$("close").onclick = () => document.body.classList.add("closed");
+$("open").onclick = () => document.body.classList.remove("closed");
+$("help").onclick = () => {
+  showView("desk");
+  startChat("What can you do?");
+  current.messages.push({ who: "user", text: "What can you do?" }, { who: "bot", text: HELP });
+  render();
+};
+$("rates").onclick = async () => {
+  const rates = await (await fetch("/api/rates")).json();
+  const header = el("tr");
+  header.append(...["Item", "Rate", "From", "Source"].map(name => el("th", "", name)));
+  $("rows").replaceChildren(header, ...rates.map(rate => {
+    const row = el("tr");
+    row.append(...[rate.label, rate.rate + "%", rate.from, `${rate.source} (checked ${rate.checked_on}, ${rate.checked_against})`]
+      .map(value => el("td", "", value)));
+    return row;
+  }));
+  $("table").showModal();
+};
+$("cards").append(...EXAMPLES.map(([title, text]) => {
+  const button = el("button", "card");
+  button.append(el("strong", "", title), el("span", "", text));
+  button.onclick = () => { current = null; send(text); };
+  return button;
+}));
+</script>
+<script src="/tools.js"></script>
+</body>
+</html>

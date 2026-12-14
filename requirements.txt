@@ -7,3 +7,5 @@ sentence-transformers # For creating sentence embeddings
 pydantic # For data validation and settings management
 ollama # For interacting with the Ollama API
 rank-bm25 # 
+ddgs # Free web search for items outside the rate table
+openpyxl # Reading Excel files for reconciliation

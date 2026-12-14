@@ -1,0 +1,6 @@
+GSTIN of supplier,Trade/Legal name,Invoice number,Invoice date,Taxable Value,Integrated Tax,Central Tax,State/UT Tax,ITC Availability
+29ABCDE1234F1Z5,Sample Traders,INV-1,05-11-2026,10000,0,900,900,Yes
+29ABCDE1234F1Z5,Sample Traders,INV/002,09-11-2026,24000,0,2160,2160,Yes
+33PQRSX5678K1Z2,Demo Supplies,DS/2026/107,12-11-2026,50000,9000,0,0,Yes
+27LMNOP9012Q1Z8,Example Industries,EX/44,21-11-2026,12000,2160,0,0,Yes
+27LMNOP9012Q1Z8,Example Industries,EX/51,28-11-2026,3000,540,0,0,Yes

@@ -1,0 +1,11 @@
+[
+  {"category": "small_car", "label": "Small car (petrol/CNG/LPG up to 1200cc or diesel up to 1500cc, and up to 4000mm long)",
+   "rate": 18, "from": "2025-09-22", "to": null,
+   "source": "Notification 9/2025-Central Tax (Rate)", "checked_on": "2026-12-14", "checked_against": "secondary sources"},
+  {"category": "large_car", "label": "Car bigger than the small-car limits",
+   "rate": 40, "from": "2025-09-22", "to": null,
+   "source": "Notification 9/2025-Central Tax (Rate)", "checked_on": "2026-12-14", "checked_against": "secondary sources"},
+  {"category": "electric_car", "label": "Electric car",
+   "rate": 5, "from": "2025-09-22", "to": null,
+   "source": "Electric vehicle entry in the CGST rate notifications", "checked_on": "2026-12-14", "checked_against": "secondary sources"}
+]
