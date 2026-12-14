@@ -75,7 +75,7 @@ def chat(body: Message, request: Request):
         return {"answer": conversation.reply(body.message.strip())}
     except Exception:
         logging.exception("chat failed")
-        raise HTTPException(503, "Could not reach Mistral. See the server log for the reason.")
+        raise HTTPException(503, "The language model is unavailable or its free limit is used up. Try again in a few minutes.")
 
 
 class Upload(BaseModel):

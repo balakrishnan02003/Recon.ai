@@ -110,13 +110,13 @@ $("law-form").onsubmit = async event => {
   try {
     const { passages } = await post("/api/law", { question });
     const card = el("div", "msg bot");
-    const button = el("button", "plain", "Summarise with Mistral");
+    const button = el("button", "plain", "Summarise with AI");
     button.onclick = async () => {
-      card.replaceChildren(el("div", "", "Mistral is reading the top passages…"));
+      card.replaceChildren(el("div", "", "Reading the top passages…"));
       try {
         const { answer } = await post("/api/law/summary", { question });
         card.replaceChildren(el("div", "", answer),
-          el("div", "source", "Written by Mistral from the top passages. It can be wrong: check it against them."));
+          el("div", "source", "Written by AI from the top passages. It can be wrong: check it against them."));
       } catch (error) {
         card.replaceChildren(el("div", "", error.message), button);
       }

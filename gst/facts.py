@@ -4,6 +4,7 @@ Numbers and explicit words are read by code. Mistral only judges meaning:
 what the question is about and what the car is used for.
 """
 import json
+import logging
 import re
 from datetime import date
 
@@ -109,6 +110,25 @@ use: what the vehicle is used for, only if the question says so. Otherwise "unkn
 Question: {question}"""
 
 
+VEHICLE_WORDS = re.compile(r"\b(cars?|suv|sedan|hatchback|vehicle|taxi|cab|seater)\b|\d\s*-?\s*seater", re.I)
+USES = [("passenger_transport", r"\b(taxi|cab|hire|rental)\b"),
+        ("driving_school", r"\bdriving (school|training)\b"),
+        ("resale", r"\b(dealer|resale|re-?sell)"),
+        ("personal", r"\bpersonal\b"),
+        ("business", r"\b(business|company|office|firm)\b")]
+
+
+def guess(question):
+    """Keyword reading, for when the model cannot be reached."""
+    topic = "car_purchase" if VEHICLE_WORDS.search(question) else "other"
+    use = next((name for name, pattern in USES if re.search(pattern, question, re.I)), "unknown")
+    return {"topic": topic, "use": use}
+
+
 def understand(question):
-    """Ask Mistral what the question means."""
-    return json.loads(llm.ask(PROMPT.format(question=question), schema=SCHEMA))
+    """Ask the model what the question means. Falls back to keywords."""
+    try:
+        return json.loads(llm.ask(PROMPT.format(question=question), schema=SCHEMA))
+    except Exception as error:
+        logging.warning("Model unavailable, using keywords: %s", error)
+        return guess(question)

@@ -3,7 +3,7 @@ import re
 from datetime import date
 
 from gst import web
-from gst.facts import find_amount, read_explicit, understand
+from gst.facts import VEHICLE_WORDS as VEHICLE, find_amount, read_explicit, understand
 from gst.rules import car_category, car_credit, inr, lookup_rate, split_gst
 
 QUESTIONS = {
@@ -14,7 +14,6 @@ QUESTIONS = {
     "length_mm": "How long is the car in mm? (or 'not sure')",
 }
 
-VEHICLE = re.compile(r"\b(cars?|suv|sedan|hatchback|vehicle|taxi|cab|seater)\b|\d\s*-?\s*seater", re.I)
 UNSURE = re.compile(r"not sure|don'?t know|no idea|\bskip\b|unknown")
 OUT_OF_SCOPE = ("I can only work out GST on a new car, calculate GST at a rate you give (for example "
                 "'18% GST on 2500'), or look up the GST rate or price of an item on the web.")
