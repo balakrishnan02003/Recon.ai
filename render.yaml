@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: recon-ai
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install -r requirements-render.txt &&
+      mkdir -p knowledge_base/law &&
+      curl -fsSL -o knowledge_base/law/GST_Acts_Rules_Bare_Law_April_2026.pdf
+      "https://d23z1tp9il9etb.cloudfront.net/download/pdf26/GST%20Act(s)%20and%20Rule(s)-Bare%20Law.pdf"
+    startCommand: uvicorn api.routes:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false

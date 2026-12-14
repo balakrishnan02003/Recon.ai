@@ -2,11 +2,13 @@
 import base64
 import binascii
 import logging
+import os
+import secrets
 from collections import OrderedDict
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -19,7 +21,30 @@ PAGE = Path(__file__).resolve().parent.parent / "web" / "index.html"
 MAX_SESSIONS = 200
 
 app = FastAPI(title="Recon.ai")
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+hosts = ["localhost", "127.0.0.1", "testserver"]
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # set by Render
+    hosts.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+
+
+@app.middleware("http")
+async def require_password(request, call_next):
+    """When APP_PASSWORD is set, the browser asks for it. Any user name works."""
+    password = os.environ.get("APP_PASSWORD")
+    if password and request.url.path != "/health":
+        try:
+            scheme, encoded = request.headers.get("authorization", "").split(" ", 1)
+            given = base64.b64decode(encoded).decode().split(":", 1)[1]
+        except (ValueError, IndexError):
+            scheme, given = "", ""
+        if scheme.lower() != "basic" or not secrets.compare_digest(given.encode(), password.encode()):
+            return Response("Password required.", 401, {"WWW-Authenticate": 'Basic realm="Recon.ai"'})
+    return await call_next(request)
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
 
 sessions = OrderedDict()  # session id -> Chat, kept in memory only
 
@@ -52,7 +77,7 @@ def chat(body: Message):
         return {"answer": conversation.reply(body.message.strip())}
     except Exception:
         logging.exception("chat failed")
-        raise HTTPException(503, "Could not answer. Is Ollama running with the 'mistral' model?")
+        raise HTTPException(503, "Could not reach Mistral. See the server log for the reason.")
 
 
 class Upload(BaseModel):

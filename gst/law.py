@@ -6,7 +6,7 @@ section or rule number and page, so every answer can be checked.
 import re
 from pathlib import Path
 
-from gst.facts import MODEL
+from gst import llm
 
 FOLDER = Path(__file__).resolve().parent.parent / "knowledge_base" / "law"
 INDEX = Path(__file__).resolve().parent.parent / "storage" / "law_index.npz"
@@ -119,7 +119,10 @@ class Index:
 
     def search(self, question, top=PASSAGES):
         keyword = self.bm25.get_scores(words(question))
-        meaning = self.vectors @ self.embed([question])[0]
+        if self.embed:
+            meaning = self.vectors @ self.embed([question])[0]
+        else:  # keyword search only
+            meaning = [0] * len(self.chunks)
         refs = wanted_refs(question)
         scores = []
         for i, chunk in enumerate(self.chunks):
@@ -140,12 +143,15 @@ def load_index():
     global _index
     if _index:
         return _index
-    import numpy as np
-    from sentence_transformers import SentenceTransformer
-
     chunks = read_folder()
     if not chunks:
         raise FileNotFoundError(f"No PDFs found in {FOLDER}")
+    try:
+        from sentence_transformers import SentenceTransformer
+    except ImportError:  # small servers cannot hold the embedding model
+        _index = Index(chunks, None, None)
+        return _index
+    import numpy as np
     model = SentenceTransformer(EMBEDDING_MODEL)
     embed = lambda texts: model.encode(texts, normalize_embeddings=True)
     stamp = "|".join(f"{p.name}:{p.stat().st_size}:{p.stat().st_mtime_ns}" for p in sorted(FOLDER.glob("*.pdf")))
@@ -176,14 +182,8 @@ Answer:"""
 
 
 def explain(question, passages):
-    import ollama
     text = "\n\n".join(f"[{n}] {p['doc']}, {p['ref']} {p['title']}\n{p['text']}" for n, p in enumerate(passages, 1))
-    response = ollama.chat(
-        model=MODEL,
-        messages=[{"role": "user", "content": PROMPT.format(passages=text, question=question)}],
-        options={"temperature": 0, "num_ctx": 4096},
-    )
-    return response["message"]["content"].strip()
+    return llm.ask(PROMPT.format(passages=text, question=question), num_ctx=4096).strip()
 
 
 def find(question):

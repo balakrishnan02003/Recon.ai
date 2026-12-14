@@ -7,7 +7,7 @@ import json
 import re
 from datetime import date
 
-MODEL = "mistral"
+from gst import llm
 
 UNITS = {"cr": 10_000_000, "crore": 10_000_000, "crores": 10_000_000,
          "l": 100_000, "lac": 100_000, "lacs": 100_000, "lakh": 100_000, "lakhs": 100_000,
@@ -110,12 +110,5 @@ Question: {question}"""
 
 
 def understand(question):
-    """Ask the local Mistral model what the question means."""
-    import ollama
-    response = ollama.chat(
-        model=MODEL,
-        messages=[{"role": "user", "content": PROMPT.format(question=question)}],
-        format=SCHEMA,
-        options={"temperature": 0},
-    )
-    return json.loads(response["message"]["content"])
+    """Ask Mistral what the question means."""
+    return json.loads(llm.ask(PROMPT.format(question=question), schema=SCHEMA))

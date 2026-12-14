@@ -1,6 +1,6 @@
 """Web lookup for items that are not in the reviewed rate table.
 
-Only the item name leaves this computer. Nothing found here is trusted until
+The search engine is sent only the item name. Nothing found here is trusted until
 the user confirms it.
 """
 import json
@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from gst.facts import MODEL
+from gst import llm
 
 SAVED = Path(__file__).with_name("saved_rates.json")
 # Current slabs. 12% and 28% are left out so that old pages do not win.
@@ -26,14 +26,9 @@ Question: {question}"""
 
 def item_name(question):
     """Ask Mistral what is being asked about. Returns '' if unsure."""
-    import ollama
-    response = ollama.chat(
-        model=MODEL,
-        messages=[{"role": "user", "content": ITEM_PROMPT.format(question=question)}],
-        format={"type": "object", "properties": {"item": {"type": "string"}}, "required": ["item"]},
-        options={"temperature": 0},
-    )
-    return clean_item(json.loads(response["message"]["content"])["item"], question)
+    schema = {"type": "object", "properties": {"item": {"type": "string"}}, "required": ["item"]}
+    reply = llm.ask(ITEM_PROMPT.format(question=question), schema=schema)
+    return clean_item(json.loads(reply)["item"], question)
 
 
 def clean_item(item, question):

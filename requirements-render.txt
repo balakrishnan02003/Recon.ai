@@ -1,0 +1,8 @@
+# Hosted server: no Ollama and no embedding model, so it fits in 512 MB.
+fastapi
+uvicorn
+pydantic
+pymupdf
+rank-bm25
+ddgs
+openpyxl

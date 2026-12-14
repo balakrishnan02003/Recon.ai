@@ -109,7 +109,7 @@ $("law-form").onsubmit = async event => {
   try {
     const { passages } = await post("/api/law", { question });
     const card = el("div", "msg bot");
-    const button = el("button", "plain", "Summarise with Mistral (can take several minutes)");
+    const button = el("button", "plain", "Summarise with Mistral");
     button.onclick = async () => {
       card.replaceChildren(el("div", "", "Mistral is reading the top passages…"));
       try {
