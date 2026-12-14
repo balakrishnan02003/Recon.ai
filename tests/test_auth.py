@@ -37,6 +37,7 @@ class SignIn(unittest.TestCase):
         self.assertEqual(self.client.get("/").headers["location"], "/login")
         self.assertEqual(self.client.get("/api/rates").status_code, 401)
         self.assertEqual(self.client.get("/health").status_code, 200)
+        self.assertEqual(self.client.get("/privacy").status_code, 200)
 
     def test_sign_in_and_out(self):
         self.assertEqual(self.sign_in(person()).headers["location"], "/")

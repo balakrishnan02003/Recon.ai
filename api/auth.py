@@ -22,7 +22,7 @@ GOOGLE_PAGE = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
 COOKIE, STATE = "recon_user", "recon_state"
 WEEK = 7 * 24 * 3600
-PUBLIC = {"/health", "/login", "/auth/start", "/auth/callback", "/logout"}
+PUBLIC = {"/health", "/privacy", "/login", "/auth/start", "/auth/callback", "/logout"}
 
 router = APIRouter()
 used = {}  # (email, day) -> questions asked; resets when the server restarts
@@ -116,11 +116,47 @@ LOGIN = """<!DOCTYPE html>
   a { display: block; margin: 20px 0 14px; padding: 11px; border-radius: 8px; background: #0f3d34;
       color: #fff; font-weight: 600; text-align: center; text-decoration: none; }
   small { color: #7a746a; }
+  a.plain { display: inline; padding: 0; background: none; color: #0f3d34; font-weight: 400; text-decoration: underline; }
 </style></head><body><main>
   <h1>Recon.ai</h1><p>Your GST desk.</p>
   <a href="/auth/start">Sign in with Google</a>
   <small>Only your email address is read. It is used to apply your daily limit and keep your confirmed rates.</small>
+  <p><small>Recon.ai answers GST questions, reconciles purchase records with GSTR-2B and searches GST law. <a class="plain" href="/privacy">Privacy policy</a></small></p>
 </main></body></html>"""
+
+
+PRIVACY = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy - Recon.ai</title>
+<style>
+  body { max-width: 640px; margin: 0 auto; padding: 32px 20px; background: #f5f1e8; color: #1c2b27;
+         font: 15px/1.6 "Segoe UI", system-ui, sans-serif; }
+  h1, h2 { font-family: Georgia, serif; font-weight: 400; color: #0f3d34; }
+</style></head><body>
+  <h1>Privacy policy</h1>
+  <p>Recon.ai is a student prototype. Please do not enter real client information.</p>
+  <h2>What is read and kept</h2>
+  <ul>
+    <li>From Google sign-in: your email address only. It is held in a cookie for 7 days and used for your daily question limit.</li>
+    <li>Web rates you confirm are saved with your email until the server restarts.</li>
+    <li>Chats are kept in the server's memory and are lost when it restarts.</li>
+    <li>Uploaded files are used for that reconciliation only and are not saved.</li>
+  </ul>
+  <h2>Who else receives data</h2>
+  <ul>
+    <li>Render hosts the site and records requests in its logs.</li>
+    <li>Your questions are sent to a language model service (Groq or Mistral).</li>
+    <li>For web lookups, the name of the item is sent to a search engine.</li>
+  </ul>
+  <p>Your email address is not sold or shared for advertising. To ask for your data to be removed, open an issue at
+  <a href="https://github.com/balakrishnan02003/Recon.ai">github.com/balakrishnan02003/Recon.ai</a>.</p>
+  <p><a href="/login">Back to sign in</a></p>
+</body></html>"""
+
+
+@router.get("/privacy")
+def privacy():
+    return HTMLResponse(PRIVACY)
 
 
 @router.get("/login")
